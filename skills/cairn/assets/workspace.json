@@ -1,0 +1,65 @@
+{
+  "databases": [
+    {
+      "title": "Specs",
+      "description": "One row per feature. The row's page is the spec; its plan is attached and its tasks are linked.",
+      "view": "board",
+      "status": [
+        {"name": "Draft", "group": "to_do", "color": "stone"},
+        {"name": "Approved", "group": "to_do", "color": "slate"},
+        {"name": "In progress", "group": "in_progress", "color": "blue"},
+        {"name": "Done", "group": "complete", "color": "sage"},
+        {"name": "Superseded", "group": "complete", "color": "clay"}
+      ]
+    },
+    {
+      "title": "Tasks",
+      "description": "One row per step of a spec, in build order, each with the check that proves it.",
+      "view": "table",
+      "status": [
+        {"name": "To do", "group": "to_do", "color": "stone"},
+        {"name": "In progress", "group": "in_progress", "color": "blue"},
+        {"name": "Done", "group": "complete", "color": "sage"}
+      ]
+    },
+    {
+      "title": "Memory",
+      "description": "One row per decision, convention, gotcha, preference or reference worth knowing next time.",
+      "view": "table",
+      "status": [
+        {"name": "Current", "group": "in_progress", "color": "sage"},
+        {"name": "Superseded", "group": "complete", "color": "clay"}
+      ]
+    }
+  ],
+  "properties": [
+    {"database": "Specs", "name": "Number", "type": "number", "config": {"numberFormat": "plain"}},
+    {"database": "Specs", "name": "Plan", "type": "memories"},
+    {"database": "Specs", "name": "Evidence", "type": "memories"},
+    {"database": "Specs", "name": "Depends on", "type": "relation", "target": "Specs", "cardinality": "many", "back": "Blocks", "backCardinality": "many"},
+    {"database": "Tasks", "name": "Spec", "type": "relation", "target": "Specs", "cardinality": "single", "back": "Tasks", "backCardinality": "many"},
+    {"database": "Tasks", "name": "Order", "type": "number", "config": {"numberFormat": "plain"}},
+    {"database": "Tasks", "name": "Done", "type": "checkbox"},
+    {"database": "Tasks", "name": "Files", "type": "text"},
+    {"database": "Tasks", "name": "Verify", "type": "text"},
+    {"database": "Specs", "name": "Progress", "type": "rollup", "config": {"rollup": {"relationPropertyId": "Tasks", "targetPropertyId": "Done", "op": "percent_checked"}}},
+    {"database": "Memory", "name": "Type", "type": "select", "config": {"options": [
+      {"name": "Decision", "color": "blue"},
+      {"name": "Convention", "color": "teal"},
+      {"name": "Gotcha", "color": "clay"},
+      {"name": "Preference", "color": "sage"},
+      {"name": "Reference", "color": "slate"}
+    ]}},
+    {"database": "Memory", "name": "Spec", "type": "relation", "target": "Specs", "cardinality": "many", "back": "Memory", "backCardinality": "many"}
+  ],
+  "views": [
+    {"database": "Specs", "name": "All specs", "kind": "table", "config": {"sorts": [{"propertyId": "Number", "direction": "asc"}]}},
+    {"database": "Tasks", "name": "Open tasks", "kind": "table", "config": {
+      "groupBy": "Spec",
+      "filter": {"logic": "and", "rules": [{"propertyId": "Status", "op": "status_group_is_not", "value": "complete"}]},
+      "sorts": [{"propertyId": "Order", "direction": "asc"}]}},
+    {"database": "Memory", "name": "Current", "kind": "table", "config": {
+      "groupBy": "Type",
+      "filter": {"logic": "and", "rules": [{"propertyId": "Status", "op": "status_group_is_not", "value": "complete"}]}}}
+  ]
+}
